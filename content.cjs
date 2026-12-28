@@ -10,7 +10,7 @@ const SHOP = {
   postal: "45700",
   landmark: "Opposite Sethi Shoes",
   hours: "Visit the shop in Main Bazar, or message us on WhatsApp any time",
-  siteUrl: "", // e.g. "https://www.malamdecoration.com" — fill in once you have a domain (enables canonical + sitemap)
+  siteUrl: "https://m-alam-decoration.vercel.app", // TEMPORARY address: replace with the live domain, then run npm run build
 };
 SHOP.address = `${SHOP.street}, ${SHOP.city} ${SHOP.postal}`;
 SHOP.mapQuery = `M Alam Decoration, ${SHOP.street}, ${SHOP.city}, Pakistan`;
@@ -33,14 +33,14 @@ const COLOUR_GUIDE = [
 const STEPS = [
   ["Pick a design", "Browse the designs on this page and tap a colour dot to preview it in that shade."],
   ["Send it on WhatsApp", "Tap “Order on WhatsApp”. The design name and colour are filled in for you — just add your date."],
-  ["We confirm the details", "We reply with price, availability and timing, and prepare your order for pickup from the shop."],
+  ["We confirm the details", "We reply with price, availability and timing, and prepare your order for pickup from the shop or delivery."],
 ];
 
 const SERVICES = [
   {
     slug: "mehndi-thal", name: "Mehndi Thal", cats: ["mehndi-thal"], hero: "mehndi-thal-1",
-    title: "Mehndi Thal in Gujar Khan — Decorated Mehndi Thals | M Alam Decoration",
-    desc: "Decorated mehndi thals in Gujar Khan: velvet & gold, bangle, jhoola and lettered designs in 5+ colours. See designs and order on WhatsApp.",
+    title: "Mehndi Thal in Gujar Khan & Rawalpindi | M Alam Decoration",
+    desc: "Decorated mehndi thals from Gujar Khan: velvet, bangle, jhoola and lettered designs in 5+ colours. Delivery to Rawalpindi, Jhelum and nearby.",
     tagline: "The centrepiece of your mehndi night — handcrafted, golden and made in the colour you choose.",
     intro: [
       "The mehndi thal is the heart of the mehndi night. Arranged with diyas, henna cones, bangles, flowers and sweets, it is carried in at the start of the dholki and it is the first thing guests photograph. At M Alam Decoration in Main Bazar, Gujar Khan, we decorate mehndi thals in a wide range of styles, from classic velvet-and-gold to bright, playful designs.",
@@ -71,7 +71,7 @@ const SERVICES = [
   {
     slug: "gany-vermala", name: "Gany & Vermala", cats: ["gany", "vermala"], hero: "vermala-1",
     title: "Gany & Vermala (Jaimala) in Gujar Khan | M Alam Decoration",
-    desc: "Bridal gany and vermala (jaimala) garlands in Gujar Khan — pink lotus, rose and mogra designs in many colours. Order on WhatsApp.",
+    desc: "Bridal gany and vermala (jaimala) garlands in Gujar Khan — lotus, rose and mogra designs. Order on WhatsApp; delivery available.",
     tagline: "Flower garlands and beaded gany for the moments that matter most.",
     intro: [
       "Vermala, also known as jaimala, is the pair of garlands the bride and groom exchange during the wedding. It is a small moment that gets photographed more than almost any other, so the garland should look as beautiful as the couple. We offer vermala in rose, lotus and mogra styles, in soft pastel and deep traditional colours.",
@@ -100,8 +100,8 @@ const SERVICES = [
   },
   {
     slug: "nikah-plates", name: "Nikah Plates", cats: ["nikah-plates"], hero: "nikah-plates-1",
-    title: "Nikah Plates & Nikah Nama Frames in Gujar Khan | M Alam Decoration",
-    desc: "Elegant nikah plates and nikah nama frames in Gujar Khan: pearl mirror, floral resin and golden frame designs. Order on WhatsApp.",
+    title: "Nikah Plates & Nikah Nama Frames, Gujar Khan | M Alam",
+    desc: "Elegant nikah plates and nikah nama frames in Gujar Khan: pearl mirror, floral resin and golden frames. Delivery available.",
     tagline: "A keepsake for the most important day — elegant plates and frames for the nikah ceremony.",
     intro: [
       "The nikah is the moment a marriage begins, and the nikah plate or frame carries that moment into the years that follow. We make nikah plates in mirror, resin and acrylic styles, decorated with pearls, flowers and golden borders, to hold rings, the nikah nama or a calligraphy keepsake.",
@@ -130,8 +130,8 @@ const SERVICES = [
   },
   {
     slug: "ghroli-doodh-pilai", name: "Ghroli & Doodh Pilai", cats: ["ghroli", "doodh-pilai-glass"], hero: "ghroli-1",
-    title: "Ghroli & Doodh Pilai Glass Sets in Gujar Khan | M Alam Decoration",
-    desc: "Decorated ghroli (matki) sets and doodh pilai glass & tray sets in Gujar Khan, in many colours. Order on WhatsApp.",
+    title: "Ghroli & Doodh Pilai Glass Sets in Gujar Khan | M Alam",
+    desc: "Decorated ghroli (matki) sets and doodh pilai glass & tray sets in Gujar Khan, in many colours. Order on WhatsApp; delivery available.",
     tagline: "Beautiful ghroli and doodh pilai sets for the traditions your family loves.",
     intro: [
       "Wedding ceremonies are full of small traditions, and each one deserves the right setting. The ghroli, a decorated pot used in pre-wedding rituals, and the doodh pilai glass and tray, used when the bride's side serves milk to the groom, are two of the most photographed pieces in the whole wedding.",
@@ -160,8 +160,8 @@ const SERVICES = [
   },
   {
     slug: "birthday-balloons", name: "Birthday & Balloons", cats: ["birthday-products", "balloons", "balloon-theme", "candles", "snow-spray", "party-popper"], hero: "balloon-theme-1",
-    title: "Birthday Decoration, Balloons & Party Items in Gujar Khan | M Alam Decoration",
-    desc: "Balloons, balloon themes, birthday candles, snow spray and party poppers in Gujar Khan. Everything for a birthday party from one shop.",
+    title: "Balloons & Birthday Decoration in Gujar Khan | M Alam",
+    desc: "Balloons, balloon themes, birthday candles, snow spray and party poppers in Gujar Khan. One shop, delivery available.",
     tagline: "Everything for a birthday or party, from balloons and banners to poppers and snow spray.",
     intro: [
       "Birthdays, baby showers, anniversaries and surprise parties all need the same thing: a room that feels special the moment you walk in. M Alam Decoration stocks the party items that make that happen, with balloons, foil banners, candles, snow spray and party poppers all available in one place in Main Bazar, Gujar Khan.",
@@ -190,11 +190,52 @@ const SERVICES = [
   },
 ];
 
+/* ---------- areas served (about 50 miles / 80 km around Gujar Khan) ---------- */
+const AREA_CENTRE = { lat: 33.254, lng: 73.304 }; // Gujar Khan town centre
+const AREA_RADIUS_KM = 80;
+// [place, approximate straight-line km from Gujar Khan]
+const AREA_GROUPS = [
+  {
+    name: "Gujar Khan tehsil and nearby towns",
+    text: "Closest to the shop. Many families here visit Main Bazar to choose a design and colour in person, then collect it or ask us to deliver.",
+    places: [["Gujar Khan", 0], ["Mandra", 14], ["Bewal", 13], ["Daultala", 17], ["Sohawa", 18], ["Kallar Syedan", 20]],
+  },
+  {
+    name: "Rawalpindi, Islamabad and the north",
+    text: "For families in the twin cities and along the GT Road: choose your design online, send it on WhatsApp and ask us about delivery for your date.",
+    places: [["Rawat", 29], ["Kahuta", 38], ["Rawalpindi", 45], ["Islamabad", 54], ["Taxila", 71]],
+  },
+  {
+    name: "Jhelum, Kharian and the south-east",
+    text: "Down the GT Road towards Jhelum and beyond: message early with your function date so delivery can be planned.",
+    places: [["Dina", 37], ["Jhelum", 53], ["Sarai Alamgir", 57], ["Kharian", 72]],
+  },
+  {
+    name: "Chakwal and the west",
+    text: "For Chakwal and surrounding villages: tell us your village or town on WhatsApp and we will confirm whether and when we can deliver.",
+    places: [["Chak Beli Khan", 37], ["Chakwal", 55]],
+  },
+  {
+    name: "Mirpur and Azad Kashmir side",
+    text: "For families in Mirpur district, including those planning a wedding from abroad: agree the design and colour on WhatsApp, then ask us about delivery.",
+    places: [["Mirpur (AJK)", 43], ["Chakswari", 45], ["Dadyal", 49]],
+  },
+];
+
+const AREA_FAQ = [
+  ["Which areas do you serve?", "Our shop is in Main Bazar, Gujar Khan, and we serve customers within about 50 miles (80 km), including Rawalpindi, Islamabad, Jhelum, Chakwal and Mirpur (AJK)."],
+  ["Do you deliver outside Gujar Khan?", "Yes, delivery can be arranged. Send us your area and event date on WhatsApp and we will confirm the delivery charge and timing."],
+  ["How much is delivery?", "It depends on the distance and the size of the order, so we confirm it on WhatsApp before you place the order."],
+  ["Do you have a branch in Rawalpindi or Jhelum?", `No. We have one shop, at ${SHOP.address}, ${SHOP.landmark.toLowerCase()}. Customers from other towns order on WhatsApp or visit us.`],
+  ["Can I collect the order myself?", "Yes. You can collect from the shop in Main Bazar, Gujar Khan."],
+];
+
 const HOME_FAQ = [
   ["Where is M Alam Decoration?", `We are at ${SHOP.address}, ${SHOP.landmark.toLowerCase()}. You will find us in the heart of Main Bazar, Gujar Khan.`],
   ["How can I place an order?", "Choose a design on the website and tap “Order on WhatsApp”, or call 0317 5524224. We reply with the price and availability."],
   ["Can I get a design in a different colour?", "Yes. Most of our wedding designs are shown with five or more colour options, and you can ask for a custom shade."],
   ["What do you sell?", "Mehndi thals, gany, vermala, nikah plates, ghroli, doodh pilai glass sets, birthday products, balloons, balloon themes, candles, snow spray and party poppers."],
+  ["Do you deliver outside Gujar Khan?", "Yes, delivery can be arranged within about 50 miles, including Rawalpindi, Islamabad, Jhelum, Chakwal and Mirpur (AJK). Charges and timing are confirmed on WhatsApp."],
   ["Do you take orders for weddings?", "Yes. Message us as early as possible with your date so we can confirm availability."],
   ["How do I find prices?", "Prices depend on the design and colour, so we share them on WhatsApp. Send us the item you like and we will reply."],
 ];
@@ -208,4 +249,4 @@ const WHY = [
   ["Local and trusted", "Based in Main Bazar, serving Gujar Khan families for weddings, birthdays and celebrations."],
 ];
 
-module.exports = { SHOP, LINKS, COLOUR_GUIDE, STEPS, SERVICES, HOME_FAQ, WHY };
+module.exports = { SHOP, LINKS, COLOUR_GUIDE, STEPS, SERVICES, HOME_FAQ, WHY, AREA_CENTRE, AREA_RADIUS_KM, AREA_GROUPS, AREA_FAQ };

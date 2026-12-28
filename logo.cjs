@@ -62,6 +62,10 @@ async function writeLogos(root, sharp) {
   await sharp(m, { density: 288 }).resize(192, 192).png().toFile(path.join(dir, "logo-192.png"));
   await sharp(Buffer.from(lockup("dark")), { density: 200 }).resize(1280).flatten({ background: "#fbf4e6" }).png().toFile(path.join(dir, "logo-on-ivory.png"));
   await sharp(Buffer.from(lockup("light")), { density: 200 }).resize(1280).flatten({ background: "#4a0b19" }).png().toFile(path.join(dir, "logo-on-maroon.png"));
+  // 1200 x 630 picture shown when a page is shared
+  const logo = await sharp(Buffer.from(lockup("light")), { density: 200 }).resize(960).png().toBuffer();
+  await sharp({ create: { width: 1200, height: 630, channels: 3, background: "#4a0b19" } })
+    .composite([{ input: logo, gravity: "centre" }]).jpeg({ quality: 86 }).toFile(path.join(dir, "og-image.jpg"));
 }
 
 module.exports = { markSvg, writeLogos };

@@ -1,7 +1,9 @@
 /* HTML page generator — called by build.cjs with the finished catalogue */
 const fs = require("fs");
 const path = require("path");
-const { SHOP, LINKS, COLOUR_GUIDE, STEPS, SERVICES, HOME_FAQ, WHY } = require("./content.cjs");
+const { SHOP, LINKS, COLOUR_GUIDE, STEPS, SERVICES, HOME_FAQ, WHY, AREA_GROUPS, AREA_FAQ } = require("./content.cjs");
+const { abs, route, cleanLinks, graph, writeSiteFiles } = require("./seo.cjs");
+const { CITIES } = require("./cities.cjs");
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const wa = (t) => `https://wa.me/${SHOP.whatsapp}?text=${encodeURIComponent(t)}`;
@@ -76,7 +78,7 @@ function footer() {
         <a href="${wa("Assalam o Alaikum!")}" target="_blank" rel="noopener" aria-label="WhatsApp">${ico("wa")}</a>
       </div>
     </div>
-    <div><h4>Explore</h4><ul><li><a href="index.html">Home</a></li><li><a href="services.html">All services</a></li><li><a href="gallery.html">Gallery</a></li><li><a href="about.html">About us</a></li><li><a href="contact.html">Contact</a></li></ul></div>
+    <div><h4>Explore</h4><ul><li><a href="index.html">Home</a></li><li><a href="services.html">All services</a></li><li><a href="gallery.html">Gallery</a></li><li><a href="about.html">About us</a></li><li><a href="contact.html">Contact</a></li><li><a href="areas.html">Areas we serve</a></li></ul></div>
     <div><h4>Services</h4><ul>${sv}</ul></div>
     <div><h4>Visit us</h4>
       <ul class="foot-contact">
@@ -103,39 +105,43 @@ function footer() {
 </div>`;
 }
 
-const localBusiness = () => ({
-  "@context": "https://schema.org",
-  "@type": "LocalBusiness",
-  name: SHOP.name,
-  image: (SHOP.siteUrl ? SHOP.siteUrl + "/" : "") + "assets/logo-512.png",
-  telephone: "+" + SHOP.whatsapp,
-  address: { "@type": "PostalAddress", streetAddress: SHOP.street, addressLocality: SHOP.city, addressRegion: SHOP.region, postalCode: SHOP.postal, addressCountry: "PK" },
-  sameAs: [LINKS.google, LINKS.instagram, LINKS.tiktok],
-  description: "Wedding, mehndi and party decoration items in Main Bazar, Gujar Khan.",
-  priceRange: "$$",
-});
-const faqLd = (faq) => ({ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) });
-
-function layout({ file, title, desc, body, active, faq, ogImg }) {
-  const canon = SHOP.siteUrl ? `<link rel="canonical" href="${SHOP.siteUrl}/${file === "index.html" ? "" : file}">` : "";
-  const ld = [localBusiness(), ...(faq ? [faqLd(faq)] : [])].map((o) => `<script type="application/ld+json">${JSON.stringify(o)}</script>`).join("\n");
-  return `<!DOCTYPE html>
+function layout({ file, title, desc, body, active, faq, ogImg, crumbs, pageType, service, noindex }) {
+  const url = abs(route(file));
+  const image = "assets/og-image.jpg";
+  const meta = noindex
+    ? `<meta name="robots" content="noindex, follow">`
+    : `<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="${url}">`;
+  const html = `<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
+${meta}
+<meta name="geo.region" content="PK-PB">
+<meta name="geo.placename" content="${esc(SHOP.city)}">
 <meta name="theme-color" content="#4a0b19">
-${canon}
-<meta property="og:type" content="website"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:image" content="${ogImg || "assets/logo-512.png"}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="${esc(SHOP.name)}">
+<meta property="og:locale" content="en_PK">
+<meta property="og:url" content="${url}">
+<meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="${esc(desc)}">
+<meta property="og:image" content="${abs(image)}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="${esc(SHOP.name)}, wedding and mehndi décor in Gujar Khan">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/logo-192.png">
+<link rel="manifest" href="/site.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/site.css">
-${ld}
+${noindex ? "" : graph({ file, title, desc, faq, crumbs, pageType, service, image: ogImg || image })}
 </head>
 <body>
 ${SPRITE}
@@ -149,6 +155,9 @@ ${footer()}
 </body>
 </html>
 `;
+  const out = cleanLinks(html);
+  // the 404 page can be served from any depth, so its files need root paths
+  return noindex ? out.replace(/(href|src)="(assets|css|js|img)\//g, '$1="/$2/') : out;
 }
 
 /* ---------- reusable blocks ---------- */
@@ -162,7 +171,7 @@ function card(p, catName) {
   const msg = `Assalam o Alaikum! I would like to order:\n*${p.name}*${multi ? "\nColour: Original" : ""}\n\nPlease share price and availability. Thank you!`;
   return `<article class="card" data-name="${esc(p.name)}" data-cat="${p.catSlug}" data-variants="${data}">
   <div class="card-img" role="button" tabindex="0" aria-label="View ${esc(p.name)}">
-    <img src="${p.variants[0].img}" alt="${esc(p.name)}" loading="lazy" decoding="async" width="${p.w || 600}" height="${p.h || 750}">
+    <img src="${p.variants[0].img}" alt="${esc(p.name)}, ${esc(catName.toLowerCase())} in Gujar Khan" loading="lazy" decoding="async" width="${p.w || 600}" height="${p.h || 750}">
     ${p.best ? '<span class="badge">Best seller</span>' : ""}
   </div>
   <div class="card-body">
@@ -181,6 +190,12 @@ const ctaBand = (h, p) => `<section class="cta-band"><div class="wrap cta-inner"
 
 const stepsBlock = () => `<section class="section steps-sec"><div class="wrap">${secHead("Simple &amp; quick", "How to Order", "Three easy steps from choosing a design to collecting it from our shop.")}
   <ol class="steps">${STEPS.map(([h, p], i) => `<li class="step reveal"><span>${i + 1}</span><h3>${esc(h)}</h3><p>${esc(p)}</p></li>`).join("")}</ol></div></section>`;
+
+const townLink = (name, inner) => { const c = CITIES.find((x) => x.name === name); return `<a href="${c ? c.file : "index.html"}">${inner}</a>`; };
+const areaList = () => AREA_GROUPS.flatMap((g) => g.places.map((p) => p[0]));
+const areaBlock = (heading, text, cls = "section section-ivory") => `<section class="${cls}"><div class="wrap narrow">${secHead("Gujar Khan &amp; within 50 miles", heading, text)}
+  <ul class="area-chips">${areaList().map((n) => `<li>${townLink(n, ico("pin") + esc(n))}</li>`).join("")}</ul>
+  <p class="center-cta"><a class="btn btn-maroon" href="areas.html">Delivery areas &amp; details ${ico("arrow")}</a></p></div></section>`;
 
 const faqBlock = (faq, title = "Frequently Asked Questions") => `<section class="section faq-sec"><div class="wrap narrow">${secHead("Good to know", title)}
   <div class="faq">${faq.map(([q, a], i) => `<details class="reveal"${i === 0 ? " open" : ""}><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}</div></div></section>`;
@@ -225,8 +240,8 @@ module.exports = function buildPages(root, catalog) {
   <div class="wrap hero-grid">
     <div class="hero-copy">
       <p class="eyebrow">Weddings · Mehndi · Birthdays</p>
-      <h1>Where every <em>celebration</em> turns golden</h1>
-      <p class="lead">Handcrafted mehndi thals, vermala, nikah plates, ghroli and party décor from Main Bazar, Gujar Khan — in the colours you choose.</p>
+      <h1>Where every <em>celebration</em> turns golden <span class="h1-sub">Wedding &amp; mehndi decoration in Gujar Khan</span></h1>
+      <p class="lead">Handcrafted mehndi thals, vermala, nikah plates, ghroli and party décor from Main Bazar, Gujar Khan — in the colours you choose, with delivery available within about 50 miles.</p>
       <div class="hero-actions">
         <a class="btn btn-gold" href="${wa("Assalam o Alaikum! I'd like to place an order.")}" target="_blank" rel="noopener">${ico("wa")} Order on WhatsApp</a>
         <a class="btn btn-ghost" href="services.html">Explore Services ${ico("arrow")}</a>
@@ -284,6 +299,8 @@ ${stepsBlock()}
   <p class="center-cta"><a class="btn btn-maroon" href="gallery.html">Open full gallery ${ico("arrow")}</a></p>
 </div></section>
 
+${areaBlock("Areas We Serve", "Visit the shop in Main Bazar, or order on WhatsApp from any of these places and ask us about delivery.")}
+
 ${googleBand()}
 
 ${faqBlock(HOME_FAQ)}
@@ -292,7 +309,7 @@ ${faqBlock(HOME_FAQ)}
   ${secHead("Visit or message us", "Contact &amp; Address", "", true)}
   <div class="contact-grid">${contactCards()}${mapBlock()}</div>
 </div></section>`;
-  pages.push(["index.html", "M Alam Decoration — Wedding, Mehndi & Party Décor in Gujar Khan", "M Alam Decoration, Main Bazar Gujar Khan — mehndi thals, vermala, nikah plates, ghroli, doodh pilai glass, balloons & party décor in 5+ colours. Order on WhatsApp.", home, HOME_FAQ]);
+  pages.push({ file: "index.html", title: "Wedding & Mehndi Decoration in Gujar Khan | M Alam Decoration", desc: "Mehndi thals, vermala, nikah plates, ghroli, balloons and party décor from Main Bazar, Gujar Khan. Order on WhatsApp; delivery within 50 miles.", body: home, faq: HOME_FAQ });
 
   /* ===== SERVICES HUB ===== */
   const hub = `${pageBanner([["index.html", "Home"], [null, "Services"]], "Our Services", "Wedding and party décor for every ceremony, all from one shop in Main Bazar, Gujar Khan.")}
@@ -304,7 +321,7 @@ ${faqBlock(HOME_FAQ)}
 </div></section>
 ${ctaBand("Not sure what you need?", "Tell us the occasion and date on WhatsApp and we will suggest designs and colours.")}
 ${stepsBlock()}`;
-  pages.push(["services.html", "Wedding & Party Décor Services in Gujar Khan | M Alam Decoration", "All services from M Alam Decoration, Gujar Khan: mehndi thal, gany & vermala, nikah plates, ghroli & doodh pilai, birthday & balloons.", hub]);
+  pages.push({ file: "services.html", title: "Wedding & Party Décor Services, Gujar Khan | M Alam", desc: "All services from M Alam Decoration, Gujar Khan: mehndi thal, gany & vermala, nikah plates, ghroli & doodh pilai, birthday & balloons.", body: hub, pageType: "CollectionPage", crumbs: [["index.html", "Home"], ["services.html", "Services"]] });
 
   /* ===== SERVICE PAGES ===== */
   SERVICES.forEach((s) => {
@@ -312,11 +329,11 @@ ${stepsBlock()}`;
     const sections = groups.map((c) => `<div class="grp reveal"><h3 class="grp-h">${esc(c.name)}<small>${esc(c.blurb)}</small></h3>
       <div class="grid">${c.products.map((p) => card({ ...p, catSlug: c.slug }, c.name)).join("")}</div></div>`).join("");
     const rel = s.related.map((r) => SERVICES.find((x) => x.slug === r)).filter(Boolean);
-    const body = `${pageBanner([["index.html", "Home"], ["services.html", "Services"], [null, esc(s.name)]], esc(s.name), esc(s.tagline))}
+    const body = `${pageBanner([["index.html", "Home"], ["services.html", "Services"], [null, esc(s.name)]], `${esc(s.name)} in Gujar Khan`, esc(s.tagline))}
 <section class="section"><div class="wrap intro-grid">
-  <div class="prose">${secHeadLeft("About this collection", `${esc(s.name)} in Gujar Khan`)}${s.intro.map((t) => `<p>${esc(t)}</p>`).join("")}
+  <div class="prose">${secHeadLeft("About this collection", `Our ${esc(s.name)} collection`)}${s.intro.map((t) => `<p>${esc(t)}</p>`).join("")}
     <div class="intro-cta"><a class="btn btn-gold" href="${wa(`Assalam o Alaikum! I'm interested in ${s.name}. Please share designs and prices.`)}" target="_blank" rel="noopener">${ico("wa")} Ask about ${esc(s.name)}</a><a class="btn btn-outline-dark" href="${TEL}">${ico("phone")} Call us</a></div></div>
-  <div class="intro-art"><div class="arch small"><img src="${img(s.hero)}" alt="${esc(s.name)}" width="640" height="800"></div></div>
+  <div class="intro-art"><div class="arch small"><img src="${img(s.hero)}" alt="${esc(s.name)} design from M Alam Decoration, Gujar Khan" width="640" height="800"></div></div>
 </div></section>
 
 <section class="section section-ivory"><div class="wrap">
@@ -337,6 +354,7 @@ ${stepsBlock()}`;
 
 ${stepsBlock()}
 ${faqBlock(s.faq, `${esc(s.name)} — Questions &amp; Answers`)}
+${areaBlock(`${esc(s.name)} near Gujar Khan, Rawalpindi &amp; Jhelum`, `Order ${esc(s.name.toLowerCase())} items on WhatsApp from these areas. Delivery can be arranged; charges and timing are confirmed before you order.`, "section")}
 
 <section class="section section-ivory"><div class="wrap">
   ${secHead("Complete the look", "You May Also Like")}
@@ -344,7 +362,7 @@ ${faqBlock(s.faq, `${esc(s.name)} — Questions &amp; Answers`)}
 </div></section>
 
 ${ctaBand(`Ready to order ${esc(s.name)}?`, `Send us the design and colour you like on WhatsApp, or visit us at ${esc(SHOP.address)}.`)}`;
-    pages.push([s.slug + ".html", s.title, s.desc, body, s.faq, s.slug + ".html", img(s.hero)]);
+    pages.push({ file: s.slug + ".html", title: s.title, desc: s.desc, body, faq: s.faq, ogImg: img(s.hero), service: s, crumbs: [["index.html", "Home"], ["services.html", "Services"], [s.slug + ".html", s.name]] });
   });
 
   /* ===== GALLERY ===== */
@@ -363,7 +381,7 @@ ${ctaBand(`Ready to order ${esc(s.name)}?`, `Send us the design and colour you l
 </div></section>
 ${googleBand()}
 ${ctaBand("Like what you see?", "Send us the design you love on WhatsApp and we will confirm colour, price and timing.")}`;
-  pages.push(["gallery.html", "Gallery — Mehndi Thal, Vermala, Nikah Plates & Party Décor | M Alam Decoration", "Photo gallery of decorated mehndi thals, vermala, nikah plates, ghroli, doodh pilai glasses and party décor from M Alam Decoration, Gujar Khan.", gallery]);
+  pages.push({ file: "gallery.html", title: "Mehndi Thal & Wedding Décor Gallery | M Alam, Gujar Khan", desc: "Photos of decorated mehndi thals, vermala, nikah plates, ghroli, doodh pilai glasses and party décor from M Alam Decoration, Gujar Khan.", body: gallery, pageType: "CollectionPage", crumbs: [["index.html", "Home"], ["gallery.html", "Gallery"]] });
 
   /* ===== ABOUT ===== */
   const about = `${pageBanner([["index.html", "Home"], [null, "About us"]], "About M Alam Decoration", "A decoration shop in the heart of Main Bazar, Gujar Khan, for weddings, mehndi nights and birthdays.")}
@@ -385,7 +403,7 @@ ${ctaBand("Like what you see?", "Send us the design you love on WhatsApp and we 
   <div class="contact-grid">${contactCards()}${mapBlock()}</div></div></section>
 ${googleBand()}
 ${ctaBand("Let's plan your celebration", "Message us on WhatsApp with your date and the colours you have in mind.")}`;
-  pages.push(["about.html", "About M Alam Decoration — Decoration Shop, Main Bazar Gujar Khan", "About M Alam Decoration, a wedding and party decoration shop in Main Bazar, Gujar Khan. Visit Shop No 26 or order on WhatsApp.", about]);
+  pages.push({ file: "about.html", title: "About M Alam Decoration | Main Bazar, Gujar Khan", desc: "About M Alam Decoration, a wedding and party decoration shop in Main Bazar, Gujar Khan. Visit Shop No 26 or order on WhatsApp.", body: about, pageType: "AboutPage", crumbs: [["index.html", "Home"], ["about.html", "About us"]] });
 
   /* ===== CONTACT ===== */
   const contact = `${pageBanner([["index.html", "Home"], [null, "Contact"]], "Contact &amp; Address", "Visit the shop, call us or send your order on WhatsApp.")}
@@ -404,21 +422,69 @@ ${ctaBand("Let's plan your celebration", "Message us on WhatsApp with your date 
   </form>
 </div></section>
 ${googleBand()}`;
-  pages.push(["contact.html", "Contact M Alam Decoration — Main Bazar, Gujar Khan | Call or WhatsApp", `Contact M Alam Decoration: ${SHOP.address}, ${SHOP.landmark}. Call or WhatsApp ${SHOP.phoneDisplay}.`, contact]);
+  pages.push({ file: "contact.html", title: "Contact M Alam Decoration, Gujar Khan | Call or WhatsApp", desc: `Contact M Alam Decoration: ${SHOP.address}, ${SHOP.landmark}. Call or WhatsApp ${SHOP.phoneDisplay}.`, body: contact, pageType: "ContactPage", crumbs: [["index.html", "Home"], ["contact.html", "Contact"]] });
+
+  /* ===== AREAS ===== */
+  const areas = `${pageBanner([["index.html", "Home"], [null, "Areas we serve"]], "Wedding &amp; Mehndi Décor around Gujar Khan", "One shop in Main Bazar, serving families within about 50 miles.")}
+<section class="section"><div class="wrap narrow prose">
+  <p>M Alam Decoration is at ${esc(SHOP.address)}, ${esc(SHOP.landmark.toLowerCase())}. Customers within about 50 miles (80 km) of Gujar Khan can order mehndi thals, gany, vermala, nikah plates, ghroli, doodh pilai sets and party items on WhatsApp. Collect from the shop, or ask us to arrange delivery.</p>
+  <p>Distances below are approximate straight-line distances from Gujar Khan; the road journey is longer. Delivery charges and timing are confirmed on WhatsApp for each order.</p>
+</div></section>
+<section class="section section-ivory"><div class="wrap">
+  ${secHead("Where we serve", "Towns &amp; Cities")}
+  <div class="area-grid">${AREA_GROUPS.map((g) => `<div class="area reveal"><h3>${esc(g.name)}</h3><p>${esc(g.text)}</p><ul>${g.places.map(([n, km]) => `<li><b>${townLink(n, esc(n))}</b><span>${km ? "about " + km + " km" : "our shop"}</span></li>`).join("")}</ul></div>`).join("")}</div>
+</div></section>
+<section class="section"><div class="wrap">
+  ${secHead("What you can order", "Popular for Weddings &amp; Parties")}
+  <div class="svc-grid">${SERVICES.map((s) => `<a class="svc reveal" href="${s.slug}.html"><img src="${img(s.hero)}" alt="${esc(s.name)} from Gujar Khan" loading="lazy" width="500" height="625"><div class="svc-info"><h3>${esc(s.name)}</h3><p>${esc(s.tagline)}</p><span class="svc-more">View designs ${ico("arrow")}</span></div></a>`).join("")}</div>
+</div></section>
+${stepsBlock()}
+${faqBlock(AREA_FAQ, "Delivery &amp; Areas — Questions")}
+${ctaBand("Is your area on the list?", "Send us your town and event date on WhatsApp and we will confirm delivery.")}`;
+  pages.push({ file: "areas.html", title: "Wedding Décor Delivery near Gujar Khan (50 Miles) | M Alam", desc: "Mehndi thals, vermala and wedding décor for Gujar Khan, Rawalpindi, Islamabad, Jhelum, Chakwal and Mirpur. Order on WhatsApp; delivery available.", body: areas, faq: AREA_FAQ, crumbs: [["index.html", "Home"], ["areas.html", "Areas we serve"]] });
+
+  /* ===== ONE PAGE PER TOWN ===== */
+  CITIES.forEach((c) => {
+    const group = AREA_GROUPS.find((g) => g.places.some(([n]) => n === c.name));
+    const km = group.places.find(([n]) => n === c.name)[1];
+    const picks = c.picks.map((slug) => SERVICES.find((s) => s.slug === slug));
+    const others = SERVICES.filter((s) => !c.picks.includes(s.slug));
+    const near = group.places.map(([n]) => n).filter((n) => n !== c.name && n !== SHOP.city);
+    const faq = c.faq.some(([q]) => q.startsWith("Do you have a shop")) ? c.faq : [...c.faq, [`Do you have a shop in ${c.name}?`, `No. Our shop is at ${SHOP.address}, about ${km} km from ${c.name} in a straight line. You can order on WhatsApp from ${c.name} or visit us.`]];
+    const message = wa(`Assalam o Alaikum! I am in ${c.name} and would like to order. My event date is:`);
+    const body = `${pageBanner([["index.html", "Home"], ["areas.html", "Areas we serve"], [null, esc(c.name)]], `Wedding &amp; Mehndi Décor for ${esc(c.name)}`, esc(c.tagline))}
+<section class="section"><div class="wrap narrow prose">
+  ${secHeadLeft(`About ${km} km from our shop`, `Ordering from ${esc(c.name)}`)}
+  ${c.paras.map((t) => `<p>${esc(t)}</p>`).join("")}
+  <p><strong>Local tip:</strong> ${esc(c.tip)}</p>
+  <div class="intro-cta"><a class="btn btn-gold" href="${message}" target="_blank" rel="noopener">${ico("wa")} Order from ${esc(c.name)}</a><a class="btn btn-outline-dark" href="${TEL}">${ico("phone")} Call us</a></div>
+</div></section>
+<section class="section section-ivory"><div class="wrap">
+  ${secHead("Start here", `Popular choices for ${esc(c.name)}`)}
+  <div class="svc-grid three">${picks.map((s) => `<a class="svc reveal" href="${s.slug}.html"><img src="${img(s.hero)}" alt="${esc(s.name)} for ${esc(c.name)} orders" loading="lazy" width="500" height="625"><div class="svc-info"><h3>${esc(s.name)}</h3><p>${esc(s.tagline)}</p><span class="svc-more">View designs ${ico("arrow")}</span></div></a>`).join("")}</div>
+  <p class="center-cta">Also available: ${others.map((s) => `<a href="${s.slug}.html">${esc(s.name)}</a>`).join(" · ")}</p>
+</div></section>
+${faqBlock(faq, `Ordering from ${esc(c.name)} — Questions`)}
+${near.length ? `<section class="section section-ivory"><div class="wrap narrow">${secHead("Nearby", "Other places we serve")}<ul class="area-chips">${near.map((n) => `<li>${townLink(n, ico("pin") + esc(n))}</li>`).join("")}</ul><p class="center-cta"><a class="btn btn-maroon" href="areas.html">All areas ${ico("arrow")}</a></p></div></section>` : ""}
+${ctaBand(`Planning an event in ${esc(c.name)}?`, "Send us your date and the designs you like on WhatsApp.")}`;
+    const place = c.name.replace(" (AJK)", " AJK");
+    const long = `Wedding & Mehndi Décor for ${place} | M Alam Decoration`;
+    pages.push({ file: c.file, title: long.length <= 62 ? long : `Wedding & Mehndi Décor for ${place} | M Alam`, desc: `${c.tagline} Order on WhatsApp.`, body, faq, city: c.name, ogImg: img(picks[0].hero), crumbs: [["index.html", "Home"], ["areas.html", "Areas we serve"], [c.file, c.name]] });
+  });
 
   /* ---------- write ---------- */
-  const urls = [];
-  pages.forEach(([file, title, desc, body, faq, active, ogImg]) => {
-    write(file, layout({ file, title, desc, body, faq, active, ogImg }));
-    urls.push(file);
+  pages.forEach((p) => {
+    p.html = layout(p);
+    write(p.file, p.html);
   });
-  if (SHOP.siteUrl) {
-    write("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${SHOP.siteUrl}/${u === "index.html" ? "" : u}</loc></url>`).join("\n")}\n</urlset>\n`);
-    write("robots.txt", `User-agent: *\nAllow: /\nSitemap: ${SHOP.siteUrl}/sitemap.xml\n`);
-  } else {
-    write("robots.txt", "User-agent: *\nAllow: /\n");
-  }
-  console.log("pages:", urls.join(", "));
+  writeSiteFiles(root, pages);
+  write("404.html", layout({
+    file: "404.html", noindex: true,
+    title: "Page not found | M Alam Decoration", desc: "This page could not be found.",
+    body: `${pageBanner([["index.html", "Home"], [null, "Not found"]], "Page not found", "The page may have moved.")}
+<section class="section"><div class="wrap narrow"><p class="center-cta"><a class="btn btn-maroon" href="index.html">Go to the home page</a> <a class="btn btn-gold" href="services.html">See all services</a></p></div></section>`,
+  }));
+  console.log("pages:", pages.map((p) => p.file).join(", "));
 };
 
 function secHeadLeft(eyebrow, h) {
