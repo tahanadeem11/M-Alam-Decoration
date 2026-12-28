@@ -1,0 +1,5 @@
+node_modules
+photos
+.claude
+*.cjs
+package-lock.json

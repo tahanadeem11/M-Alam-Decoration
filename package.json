@@ -1,0 +1,3 @@
+{ "name": "m-alam-decoration", "version": "1.0.0", "private": true,
+  "scripts": { "build": "node build.cjs", "start": "node serve.cjs" },
+  "dependencies": { "sharp": "^0.34.0" } }
