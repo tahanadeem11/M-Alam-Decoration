@@ -50,11 +50,31 @@
       });
       const l = document.createElement("span"); l.className = "sw-label"; l.textContent = "Original"; box.appendChild(l);
     }
-    const open = () => openLb(cards.map((k) => ({ img: k._vs[k._sel][2], cap: k.dataset.name, wa: orderMsg(k.dataset.name, k._vs[k._sel][0], k._vs.length > 1) })), cards.indexOf(c));
+    const open = () => {
+      const group = cards.filter((k) => k.parentElement === c.parentElement && !k.classList.contains("hide"));
+      openLb(group.map((k) => ({ img: k._vs[k._sel][2], cap: k.dataset.name, wa: orderMsg(k.dataset.name, k._vs[k._sel][0], k._vs.length > 1) })), group.indexOf(c));
+    };
     const wrap = $(".card-img", c);
     wrap.addEventListener("click", open);
     wrap.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
   });
+
+  /* ---- home products: category filter + show all ---- */
+  const shopCards = $$("#pGrid .card"), more = $("#pMore");
+  if (shopCards.length) {
+    const FIRST = 12;
+    let filter = "all", all = false;
+    const draw = () => {
+      shopCards.forEach((c, i) => c.classList.toggle("hide", filter === "all" ? !all && i >= FIRST : !filter.split(" ").includes(c.dataset.cat)));
+      more.hidden = filter !== "all" || all || shopCards.length <= FIRST;
+    };
+    $$("#pChips .chip").forEach((chip) => chip.addEventListener("click", () => {
+      $$("#pChips .chip").forEach((c) => c.setAttribute("aria-pressed", c === chip));
+      filter = chip.dataset.f; draw();
+    }));
+    more.addEventListener("click", () => { all = true; draw(); });
+    draw();
+  }
 
   /* ---- gallery figures + home strip ---- */
   const figs = $$("figure[data-img]");

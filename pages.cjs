@@ -234,6 +234,9 @@ module.exports = function buildPages(root, catalog) {
   /* ===== HOME ===== */
   const best = Object.values(prod).filter((p) => p.best && !p.placeholder);
   const galleryPicks = Object.values(prod).filter((p) => !p.placeholder).slice(0, 40).filter((_, i) => i % 3 === 0).slice(0, 8);
+  const shelves = catalog.map((c) => c.products.filter((p) => !p.placeholder).map((p) => ({ ...p, catSlug: c.slug, catName: c.name })));
+  const shop = Array.from({ length: Math.max(...shelves.map((s) => s.length)) }, (_, i) => shelves.map((s) => s[i]).filter(Boolean)).flat();
+  const shopChips = SERVICES.map((s) => `<button class="chip" type="button" aria-pressed="false" data-f="${s.cats.join(" ")}">${esc(s.name)}</button>`).join("");
   const home = `
 <section class="hero">
   <div class="hero-pattern" aria-hidden="true"></div>
@@ -260,6 +263,13 @@ module.exports = function buildPages(root, catalog) {
   </div>
   <svg class="hero-wave" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40 C240 90 480 0 720 40 S1200 80 1440 30 V80 H0Z" fill="#fbf4e6"/></svg>
 </section>
+
+<section class="section shop-sec" id="products"><div class="wrap">
+  ${secHead("Shop the collection", "Our Products", "Pick a design and a colour, then order it on WhatsApp.")}
+  <div class="chips" id="pChips"><button class="chip" type="button" aria-pressed="true" data-f="all">All</button>${shopChips}</div>
+  <div class="grid" id="pGrid">${shop.map((p) => card(p, p.catName)).join("")}</div>
+  <p class="center-cta"><button class="btn btn-maroon" type="button" id="pMore" hidden>Show all products</button></p>
+</div></section>
 
 <section class="trust"><div class="wrap trust-grid">
   <div>${ico("pin")}<b>Main Bazar, Gujar Khan</b><span>Visit us — ${esc(SHOP.landmark.toLowerCase())}</span></div>

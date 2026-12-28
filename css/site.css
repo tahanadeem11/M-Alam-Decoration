@@ -290,3 +290,8 @@ svg.ico{width:20px;height:20px;flex:none}
 .area-chips a{display:inline-flex;align-items:center;gap:.4rem}
 .area li b a{text-decoration:underline;text-underline-offset:3px}
 .prose+.prose,.section .center-cta a:not(.btn){text-decoration:underline}
+
+/* home products, directly under the hero */
+.shop-sec{padding-top:2rem}
+.shop-sec .center-cta [hidden]{display:none}
+#pMore[hidden]{display:none}
