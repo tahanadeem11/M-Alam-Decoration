@@ -18,9 +18,9 @@ const MAXSIDE = 820;
 // ---------- catalogue definition ----------
 // single: true  -> only 1 picture, no colour variants (snow spray & similar)
 const CATEGORIES = [
-  { slug: "mehndi-thal", name: "Mehndi Thal", blurb: "Hand-decorated thals for mehndi night", names: ["Royal Velvet Mehndi Thal", "Red Bangle Mehndi Thal", "Mehndi Letters Thal", "Golden Mehndi Name Thal", "Golden Lattice Mehndi Thal", "Jhoola Mehndi Thal", "Chhatri Mehndi Thal"], best: [0, 2, 4] },
+  { slug: "mehndi-thal", name: "Mehndi Thal", blurb: "Hand-decorated thals for mehndi night", names: ["Royal Velvet Mehndi Thal", "Red Bangle Mehndi Thal", "Mehndi Letters Thal", "Golden Mehndi Name Thal", "Golden Lattice Mehndi Thal", "Jhoola Mehndi Thal", "Chatri Mehndi Thal"], best: [0, 2, 4] },
   { slug: "gany", name: "Gany", blurb: "Bridal gany & hand-crafted ornaments", names: ["Bridal Beaded Gany"], best: [0] },
-  { slug: "vermala", name: "Vermala", blurb: "Jaimala / vermala for the bride & groom", names: ["Pink Lotus & Mogra Vermala", "Red & White Rose Vermala"], best: [0] },
+  { slug: "mala", name: "Mala", blurb: "Mala (haar) for the bride & groom", names: ["Pink Lotus & Motia Mala", "Red & White Rose Mala"], best: [0] },
   { slug: "nikah-plates", name: "Nikah Plates", blurb: "Resin & mirror nikah nama plates", names: ["Pearl Mirror Nikah Plate", "Nikah Nama Floral Frame", "Floral Resin Nikah Plate", "Golden Mirror Nikah Frame"], best: [0] },
   { slug: "ghroli", name: "Ghroli", blurb: "Decorated ghroli & matki sets", names: ["Pearl Drape Ghroli", "Beaded Green Ghroli", "Gota Red Ghroli", "Yellow Ghroli Set"], best: [0] },
   { slug: "doodh-pilai-glass", name: "Doodh Pilai Glass", blurb: "Decorated glass sets for doodh pilai", names: ["Pearl Ring Glass & Mirror Tray", "Rose Mirror Tray & Glass Set", "Pearl Glass & Pearl-Edge Tray"], best: [0] },
@@ -232,8 +232,24 @@ async function placeholder(cat, file) {
     catalog.push({ slug: cat.slug, name: cat.name, blurb: cat.blurb, products });
   }
 
+  // event / stage photos: resized only, no colour variants
+  const events = {};
+  for (const ev of require("./events.cjs").EVENTS) {
+    const dir = path.join(ROOT, "photos", "events", ev.slug);
+    const files = fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => /\.(jpe?g|png|webp)$/i.test(f)).sort((a, b) => a.localeCompare(b, undefined, { numeric: true })) : [];
+    fs.mkdirSync(path.join(OUT, "events", ev.slug), { recursive: true });
+    events[ev.slug] = [];
+    for (let i = 0; i < files.length; i++) {
+      const out = `img/events/${ev.slug}/${i + 1}.jpg`;
+      const info = await sharp(path.join(dir, files[i])).rotate().resize({ width: 1200, height: 1200, fit: "inside", withoutEnlargement: true })
+        .flatten({ background: "#ffffff" }).jpeg({ quality: 76, mozjpeg: true }).toFile(path.join(ROOT, out));
+      events[ev.slug].push({ img: out, w: info.width, h: info.height });
+    }
+    console.log(`${ev.slug}: ${files.length} photos`);
+  }
+
   fs.writeFileSync(path.join(ROOT, "js", "products.js"), "window.CATALOG = " + JSON.stringify(catalog, null, 1) + ";\n");
   await require("./logo.cjs").writeLogos(ROOT, sharp);
-  require("./pages.cjs")(ROOT, catalog);
+  require("./pages.cjs")(ROOT, catalog, events);
   console.log("done");
 })();

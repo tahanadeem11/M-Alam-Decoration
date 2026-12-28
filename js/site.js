@@ -79,8 +79,8 @@
   /* ---- gallery figures + home strip ---- */
   const figs = $$("figure[data-img]");
   figs.forEach((f) => f.addEventListener("click", () => {
-    const vis = figs.filter((x) => !x.classList.contains("gone") && x.closest(".masonry,.strip") === f.closest(".masonry,.strip"));
-    openLb(vis.map((x) => ({ img: x.dataset.img, cap: x.dataset.name, wa: `Assalam o Alaikum! I saw this on your website and would like to order:\n*${x.dataset.name}*\n\nPlease share price and availability.` })), vis.indexOf(f));
+    const vis = figs.filter((x) => !x.classList.contains("gone") && x.closest(".masonry,.strip,.ev-grid") === f.closest(".masonry,.strip,.ev-grid"));
+    openLb(vis.map((x) => ({ img: x.dataset.img, cap: x.dataset.name, wa: x.dataset.wa || `Assalam o Alaikum! I saw this on your website and would like to order:\n*${x.dataset.name}*\n\nPlease share price and availability.` })), vis.indexOf(f));
   }));
 
   /* ---- gallery filter chips ---- */
@@ -109,6 +109,28 @@
   $(".lb-close").onclick = close; $(".lb-nav.prev").onclick = () => step(-1); $(".lb-nav.next").onclick = () => step(1);
   lb.addEventListener("click", (e) => { if (e.target === lb) close(); });
   addEventListener("keydown", (e) => { if (lb.hidden) return; if (e.key === "Escape") close(); if (e.key === "ArrowLeft") step(-1); if (e.key === "ArrowRight") step(1); });
+
+  /* ---- stage booking form -> WhatsApp ---- */
+  $$(".ev-enq").forEach((f) => f.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const d = new FormData(f), sel = f.elements.design, opt = sel.options[sel.selectedIndex];
+    const need = d.getAll("need");
+    const lines = [
+      "Assalam o Alaikum M Alam Decoration!",
+      `I would like to book: *${f.dataset.service}*`,
+      sel.value ? `Design: ${sel.value} (${opt.dataset.img})` : "Design: not decided yet",
+      "",
+      `Name: ${d.get("name") || ""}`,
+      `Event date: ${d.get("date") || ""}`,
+      `Venue / address: ${d.get("venue") || ""}`,
+      `Number of guests: ${d.get("guests") || ""}`,
+      need.length ? "\nI need:\n" + need.map((n) => "• " + n).join("\n") : null,
+      d.get("msg") ? `\nSpecial request: ${d.get("msg")}` : null,
+      "",
+      "Please share availability and price. Thank you!",
+    ].filter((l) => l !== null);
+    window.open(waUrl(lines.join("\n")), "_blank", "noopener");
+  }));
 
   /* ---- enquiry form -> WhatsApp ---- */
   const form = $("#enq");

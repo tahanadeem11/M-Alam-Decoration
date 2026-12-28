@@ -4,6 +4,7 @@ const path = require("path");
 const { SHOP, LINKS, COLOUR_GUIDE, STEPS, SERVICES, HOME_FAQ, WHY, AREA_GROUPS, AREA_FAQ } = require("./content.cjs");
 const { abs, route, cleanLinks, graph, writeSiteFiles } = require("./seo.cjs");
 const { CITIES } = require("./cities.cjs");
+const { EVENTS, EVENT_FAQ } = require("./events.cjs");
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const wa = (t) => `https://wa.me/${SHOP.whatsapp}?text=${encodeURIComponent(t)}`;
@@ -35,10 +36,13 @@ const NAV = [
 
 function header(active) {
   const dd = SERVICES.map((s) => `<a href="${s.slug}.html">${esc(s.name)}</a>`).join("");
+  const evDd = EVENTS.map((e) => `<a href="${e.file}">${esc(e.short)}</a>`).join("");
+  const evOn = EVENTS.some((e) => e.file === active) ? ' class="active"' : "";
+  const evMenu = `<div class="has-dd"><a href="${EVENTS[0].file}"${evOn}>Event Decor <span class="caret" aria-hidden="true"></span></a><button class="dd-toggle" aria-label="Show event decoration" aria-expanded="false"></button><div class="dd">${evDd}</div></div>`;
   const links = NAV.map(([href, label, drop]) => {
     const on = active === href || (drop && SERVICES.some((s) => s.slug + ".html" === active)) ? ' class="active"' : "";
     return drop
-      ? `<div class="has-dd"><a href="${href}"${on}>${label} <span class="caret" aria-hidden="true"></span></a><button class="dd-toggle" aria-label="Show services" aria-expanded="false"></button><div class="dd">${dd}</div></div>`
+      ? `<div class="has-dd"><a href="${href}"${on}>${label} <span class="caret" aria-hidden="true"></span></a><button class="dd-toggle" aria-label="Show services" aria-expanded="false"></button><div class="dd">${dd}</div></div>${evMenu}`
       : `<a href="${href}"${on}>${label}</a>`;
   }).join("");
   return `<header class="header" id="top">
@@ -70,7 +74,7 @@ function footer() {
   <div class="wrap foot-grid">
     <div class="foot-brand">
       <img src="assets/logo-light.svg" alt="M Alam Decoration — Gujar Khan" width="300" height="88" loading="lazy">
-      <p>Wedding, mehndi and party décor from Main Bazar, Gujar Khan. Mehndi thals, gany, vermala, nikah plates, ghroli, doodh pilai glass, balloons and more — in the colours you choose.</p>
+      <p>Wedding, mehndi and party décor from Main Bazar, Gujar Khan. Mehndi thals, gany, mala, nikah plates, ghroli, doodh pilai glass, balloons and more — in the colours you choose.</p>
       <div class="socials">
         <a href="${LINKS.google}" target="_blank" rel="noopener" aria-label="Google Business Profile">${ico("g")}</a>
         <a href="${LINKS.instagram}" target="_blank" rel="noopener" aria-label="Instagram">${ico("ig")}</a>
@@ -79,7 +83,7 @@ function footer() {
       </div>
     </div>
     <div><h4>Explore</h4><ul><li><a href="index.html">Home</a></li><li><a href="services.html">All services</a></li><li><a href="gallery.html">Gallery</a></li><li><a href="about.html">About us</a></li><li><a href="contact.html">Contact</a></li><li><a href="areas.html">Areas we serve</a></li></ul></div>
-    <div><h4>Services</h4><ul>${sv}</ul></div>
+    <div><h4>Services</h4><ul>${sv}</ul><h4>Event Decor</h4><ul>${EVENTS.map((e) => `<li><a href="${e.file}">${esc(e.short)}</a></li>`).join("")}</ul></div>
     <div><h4>Visit us</h4>
       <ul class="foot-contact">
         <li>${ico("pin")}<span>${esc(SHOP.street)}, ${esc(SHOP.city)} ${esc(SHOP.postal)}<br>${esc(SHOP.landmark)}</span></li>
@@ -223,13 +227,18 @@ const pageBanner = (crumbs, h1, tagline) => `<section class="banner"><div class=
   <h1>${h1}</h1>${tagline ? `<p class="lead">${tagline}</p>` : ""}</div></section>`;
 
 /* ---------- main ---------- */
-module.exports = function buildPages(root, catalog) {
+module.exports = function buildPages(root, catalog, events) {
   const cat = Object.fromEntries(catalog.map((c) => [c.slug, c]));
   const prod = {};
   catalog.forEach((c) => c.products.forEach((p) => (prod[p.id] = { ...p, catSlug: c.slug, catName: c.name })));
   const img = (id, i = 0) => (prod[id] ? prod[id].variants[i].img : "");
   const write = (f, html) => fs.writeFileSync(path.join(root, f), html);
   const pages = [];
+
+  const evImg = (e) => events[e.slug][0]?.img || "assets/og-image.jpg";
+  const eventCards = (list) => list.map((e) => `<a class="svc reveal" href="${e.file}">
+    <img src="${evImg(e)}" alt="${esc(e.name)} design idea" loading="lazy" width="600" height="450">
+    <div class="svc-info"><h3>${esc(e.short)}</h3><p>${esc(e.tagline)}</p><span class="svc-more">View designs ${ico("arrow")}</span></div></a>`).join("");
 
   /* ===== HOME ===== */
   const best = Object.values(prod).filter((p) => p.best && !p.placeholder);
@@ -244,7 +253,7 @@ module.exports = function buildPages(root, catalog) {
     <div class="hero-copy">
       <p class="eyebrow">Weddings · Mehndi · Birthdays</p>
       <h1>Where every <em>celebration</em> turns golden <span class="h1-sub">Wedding &amp; mehndi decoration in Gujar Khan</span></h1>
-      <p class="lead">Handcrafted mehndi thals, vermala, nikah plates, ghroli and party décor from Main Bazar, Gujar Khan — in the colours you choose, with delivery available within about 50 miles.</p>
+      <p class="lead">Handcrafted mehndi thals, mala, nikah plates, ghroli and party décor from Main Bazar, Gujar Khan — in the colours you choose, with delivery available within about 50 miles.</p>
       <div class="hero-actions">
         <a class="btn btn-gold" href="${wa("Assalam o Alaikum! I'd like to place an order.")}" target="_blank" rel="noopener">${ico("wa")} Order on WhatsApp</a>
         <a class="btn btn-ghost" href="services.html">Explore Services ${ico("arrow")}</a>
@@ -276,6 +285,11 @@ module.exports = function buildPages(root, catalog) {
   <div>${ico("star")}<b>Choose your colour</b><span>5+ shades on our designs</span></div>
   <div>${ico("wa")}<b>Order on WhatsApp</b><span>Design &amp; colour sent in one tap</span></div>
   <div>${ico("g")}<b>On Google, Instagram &amp; TikTok</b><span>Photos, reviews and videos</span></div>
+</div></section>
+
+<section class="section section-ivory" id="event-decor"><div class="wrap">
+  ${secHead("Stages &amp; events", "Event &amp; Stage Decoration", "Mehndi, baraat, walima, party and birthday stages. Pick a style and send us your date.")}
+  <div class="svc-grid">${eventCards(EVENTS)}</div>
 </div></section>
 
 <section class="section" id="services"><div class="wrap">
@@ -319,7 +333,7 @@ ${faqBlock(HOME_FAQ)}
   ${secHead("Visit or message us", "Contact &amp; Address", "", true)}
   <div class="contact-grid">${contactCards()}${mapBlock()}</div>
 </div></section>`;
-  pages.push({ file: "index.html", title: "Wedding & Mehndi Decoration in Gujar Khan | M Alam Decoration", desc: "Mehndi thals, vermala, nikah plates, ghroli, balloons and party décor from Main Bazar, Gujar Khan. Order on WhatsApp; delivery within 50 miles.", body: home, faq: HOME_FAQ });
+  pages.push({ file: "index.html", title: "Wedding & Mehndi Decoration in Gujar Khan | M Alam Decoration", desc: "Mehndi thals, mala, nikah plates, ghroli, balloons and party décor from Main Bazar, Gujar Khan. Order on WhatsApp; delivery within 50 miles.", body: home, faq: HOME_FAQ });
 
   /* ===== SERVICES HUB ===== */
   const hub = `${pageBanner([["index.html", "Home"], [null, "Services"]], "Our Services", "Wedding and party décor for every ceremony, all from one shop in Main Bazar, Gujar Khan.")}
@@ -331,7 +345,7 @@ ${faqBlock(HOME_FAQ)}
 </div></section>
 ${ctaBand("Not sure what you need?", "Tell us the occasion and date on WhatsApp and we will suggest designs and colours.")}
 ${stepsBlock()}`;
-  pages.push({ file: "services.html", title: "Wedding & Party Décor Services, Gujar Khan | M Alam", desc: "All services from M Alam Decoration, Gujar Khan: mehndi thal, gany & vermala, nikah plates, ghroli & doodh pilai, birthday & balloons.", body: hub, pageType: "CollectionPage", crumbs: [["index.html", "Home"], ["services.html", "Services"]] });
+  pages.push({ file: "services.html", title: "Wedding & Party Décor Services, Gujar Khan | M Alam", desc: "All services from M Alam Decoration, Gujar Khan: mehndi thal, gany & mala, nikah plates, ghroli & doodh pilai, birthday & balloons.", body: hub, pageType: "CollectionPage", crumbs: [["index.html", "Home"], ["services.html", "Services"]] });
 
   /* ===== SERVICE PAGES ===== */
   SERVICES.forEach((s) => {
@@ -383,7 +397,7 @@ ${ctaBand(`Ready to order ${esc(s.name)}?`, `Send us the design and colour you l
     if (p.variants.length > 2) { const v = p.variants[2]; gItems.push({ img: v.img, name: `${p.name} — ${v.label}`, cat: p.catSlug }); }
   });
   const gcats = SERVICES.map((s) => [s.slug, s.name, s.cats]);
-  const gallery = `${pageBanner([["index.html", "Home"], [null, "Gallery"]], "Gallery", "A look at our mehndi thals, vermala, nikah plates, ghroli, glass sets and party décor — including colour variations.")}
+  const gallery = `${pageBanner([["index.html", "Home"], [null, "Gallery"]], "Gallery", "A look at our mehndi thals, mala, nikah plates, ghroli, glass sets and party décor — including colour variations.")}
 <section class="section"><div class="wrap">
   <div class="chips" id="gChips"><button class="chip" aria-pressed="true" data-f="all">All</button>${gcats.map(([slug, name, cs]) => `<button class="chip" aria-pressed="false" data-f="${cs.join(" ")}">${esc(name)}</button>`).join("")}</div>
   <div class="masonry" id="gGrid">${gItems.map((g) => `<figure data-cat="${g.cat}" data-name="${esc(g.name)}" data-img="${g.img}"><img src="${g.img}" alt="${esc(g.name)}" loading="lazy" width="400" height="500"></figure>`).join("")}</div>
@@ -391,14 +405,14 @@ ${ctaBand(`Ready to order ${esc(s.name)}?`, `Send us the design and colour you l
 </div></section>
 ${googleBand()}
 ${ctaBand("Like what you see?", "Send us the design you love on WhatsApp and we will confirm colour, price and timing.")}`;
-  pages.push({ file: "gallery.html", title: "Mehndi Thal & Wedding Décor Gallery | M Alam, Gujar Khan", desc: "Photos of decorated mehndi thals, vermala, nikah plates, ghroli, doodh pilai glasses and party décor from M Alam Decoration, Gujar Khan.", body: gallery, pageType: "CollectionPage", crumbs: [["index.html", "Home"], ["gallery.html", "Gallery"]] });
+  pages.push({ file: "gallery.html", title: "Mehndi Thal & Wedding Décor Gallery | M Alam, Gujar Khan", desc: "Photos of decorated mehndi thals, mala, nikah plates, ghroli, doodh pilai glasses and party décor from M Alam Decoration, Gujar Khan.", body: gallery, pageType: "CollectionPage", crumbs: [["index.html", "Home"], ["gallery.html", "Gallery"]] });
 
   /* ===== ABOUT ===== */
   const about = `${pageBanner([["index.html", "Home"], [null, "About us"]], "About M Alam Decoration", "A decoration shop in the heart of Main Bazar, Gujar Khan, for weddings, mehndi nights and birthdays.")}
 <section class="section"><div class="wrap intro-grid">
   <div class="prose">${secHeadLeft("Our story", "Décor for life's big days")}
-    <p>M Alam Decoration is a decoration shop at ${esc(SHOP.address)}, ${esc(SHOP.landmark.toLowerCase())}. We bring together the items families look for when they plan a wedding or a celebration: mehndi thals, gany, vermala, nikah plates, ghroli and doodh pilai glass sets, along with birthday supplies, balloons, candles, snow spray and party poppers.</p>
-    <p>Weddings in Pakistan are a series of ceremonies — dholki, mehndi, nikah, barat, walima — and each one has its own traditions and its own look. We focus on the decorated pieces that appear in those moments, and on giving customers a choice of colour so each piece matches the outfits, flowers and theme of the event.</p>
+    <p>M Alam Decoration is a decoration shop at ${esc(SHOP.address)}, ${esc(SHOP.landmark.toLowerCase())}. We bring together the items families look for when they plan a wedding or a celebration: mehndi thals, gany, mala, nikah plates, ghroli and doodh pilai glass sets, along with birthday supplies, balloons, candles, snow spray and party poppers.</p>
+    <p>Weddings in Pakistan are a series of ceremonies — dholki, mehndi, nikah, baraat, walima — and each one has its own traditions and its own look. We focus on the decorated pieces that appear in those moments, and on giving customers a choice of colour so each piece matches the outfits, flowers and theme of the event.</p>
     <p>You can see our work on our Google Business Profile, Instagram and TikTok pages, and you can order any design in a single tap on WhatsApp. If you prefer to see things in person, the shop is open for you to visit in Main Bazar.</p></div>
   <div class="intro-art"><div class="arch small"><img src="${img("nikah-plates-1")}" alt="Pearl mirror nikah plate" width="640" height="800"></div></div>
 </div></section>
@@ -424,7 +438,7 @@ ${ctaBand("Let's plan your celebration", "Message us on WhatsApp with your date 
   ${secHead("Send an enquiry", "Order or Ask Us Anything", "Fill in the details and we will open WhatsApp with your message ready to send.")}
   <form class="enq" id="enq" novalidate>
     <label>Your name<input name="name" autocomplete="name" placeholder="e.g. Ayesha"></label>
-    <label>What do you need?<select name="what"><option>Mehndi Thal</option>${SERVICES.slice(1).map((s) => `<option>${esc(s.name)}</option>`).join("")}<option>Something else</option></select></label>
+    <label>What do you need?<select name="what"><option>Mehndi Thal</option>${SERVICES.slice(1).map((s) => `<option>${esc(s.name)}</option>`).join("")}${EVENTS.map((e) => `<option>${esc(e.name)}</option>`).join("")}<option>Something else</option></select></label>
     <label>Event date<input name="date" type="date"></label>
     <label>Preferred colour<select name="colour"><option value="">Not sure yet</option>${COLOUR_GUIDE.map((c) => `<option>${c[0]}</option>`).join("")}<option>Other</option></select></label>
     <label class="full">Message<textarea name="msg" rows="4" placeholder="Design name, quantity, any special request…"></textarea></label>
@@ -437,7 +451,7 @@ ${googleBand()}`;
   /* ===== AREAS ===== */
   const areas = `${pageBanner([["index.html", "Home"], [null, "Areas we serve"]], "Wedding &amp; Mehndi Décor around Gujar Khan", "One shop in Main Bazar, serving families within about 50 miles.")}
 <section class="section"><div class="wrap narrow prose">
-  <p>M Alam Decoration is at ${esc(SHOP.address)}, ${esc(SHOP.landmark.toLowerCase())}. Customers within about 50 miles (80 km) of Gujar Khan can order mehndi thals, gany, vermala, nikah plates, ghroli, doodh pilai sets and party items on WhatsApp. Collect from the shop, or ask us to arrange delivery.</p>
+  <p>M Alam Decoration is at ${esc(SHOP.address)}, ${esc(SHOP.landmark.toLowerCase())}. Customers within about 50 miles (80 km) of Gujar Khan can order mehndi thals, gany, mala, nikah plates, ghroli, doodh pilai sets and party items on WhatsApp. Collect from the shop, or ask us to arrange delivery.</p>
   <p>Distances below are approximate straight-line distances from Gujar Khan; the road journey is longer. Delivery charges and timing are confirmed on WhatsApp for each order.</p>
 </div></section>
 <section class="section section-ivory"><div class="wrap">
@@ -451,7 +465,61 @@ ${googleBand()}`;
 ${stepsBlock()}
 ${faqBlock(AREA_FAQ, "Delivery &amp; Areas — Questions")}
 ${ctaBand("Is your area on the list?", "Send us your town and event date on WhatsApp and we will confirm delivery.")}`;
-  pages.push({ file: "areas.html", title: "Wedding Décor Delivery near Gujar Khan (50 Miles) | M Alam", desc: "Mehndi thals, vermala and wedding décor for Gujar Khan, Rawalpindi, Islamabad, Jhelum, Chakwal and Mirpur. Order on WhatsApp; delivery available.", body: areas, faq: AREA_FAQ, crumbs: [["index.html", "Home"], ["areas.html", "Areas we serve"]] });
+  pages.push({ file: "areas.html", title: "Wedding Décor Delivery near Gujar Khan (50 Miles) | M Alam", desc: "Mehndi thals, mala and wedding décor for Gujar Khan, Rawalpindi, Islamabad, Jhelum, Chakwal and Mirpur. Order on WhatsApp; delivery available.", body: areas, faq: AREA_FAQ, crumbs: [["index.html", "Home"], ["areas.html", "Areas we serve"]] });
+
+  /* ===== EVENT / STAGE DECORATION PAGES ===== */
+  EVENTS.forEach((e) => {
+    const photos = events[e.slug];
+    const faq = EVENT_FAQ(e);
+    // the message that opens in WhatsApp
+    const message = (design, link) => [
+      "Assalam o Alaikum M Alam Decoration!",
+      `I would like to book: *${e.name}*`,
+      design ? `Design: ${design}` : null,
+      link ? `Design photo: ${link}` : null,
+      "",
+      "Details needed:",
+      ...e.items.map((i) => `• ${i}`),
+      "",
+      "Event date: ",
+      "Venue / address: ",
+      "Number of guests: ",
+      "",
+      "Please share availability and price. Thank you!",
+    ].filter((l) => typeof l === "string").join("\n");
+    const designs = photos.map((p, i) => {
+      const name = `${e.short} design ${i + 1}`;
+      const msg = message(name, abs(p.img));
+      return `<div class="ev-item reveal"><figure data-name="${esc(name)}" data-img="${p.img}" data-wa="${esc(msg)}"><img src="${p.img}" alt="${esc(e.name)} idea ${i + 1}" loading="lazy" width="${p.w}" height="${p.h}"></figure>
+      <div class="ev-bar"><b>Design ${i + 1}</b><a class="btn btn-maroon btn-sm" href="${wa(msg)}" target="_blank" rel="noopener">${ico("wa")} Book this design</a></div></div>`;
+    }).join("");
+    const body = `${pageBanner([["index.html", "Home"], [null, esc(e.short)]], `${esc(e.name)} in Gujar Khan`, esc(e.tagline))}
+<section class="section"><div class="wrap">
+  ${secHead("Choose a style", `${esc(e.short)} Design Ideas`, "These are reference designs to help you choose. Tap a photo to enlarge it, or book it on WhatsApp.")}
+  <div class="ev-grid">${designs}</div>
+</div></section>
+<section class="section section-ivory"><div class="wrap intro-grid">
+  <div class="prose">${secHeadLeft("About this service", esc(e.name))}${e.paras.map((t) => `<p>${esc(t)}</p>`).join("")}
+    <h3>You can ask for</h3><ul class="ev-list">${e.items.map((i) => `<li>${ico("check")}${esc(i)}</li>`).join("")}</ul></div>
+  <form class="enq ev-enq" data-service="${esc(e.name)}" novalidate>
+    <label>Your name<input name="name" autocomplete="name"></label>
+    <label>Design<select name="design"><option value="">Not sure yet</option>${photos.map((p, i) => `<option value="${i + 1}" data-img="${abs(p.img)}">Design ${i + 1}</option>`).join("")}</select></label>
+    <label>Event date<input name="date" type="date"></label>
+    <label>Number of guests<input name="guests" type="number" min="1" inputmode="numeric"></label>
+    <label class="full">Venue / address<input name="venue" placeholder="Home, marquee or hall, and the area"></label>
+    <fieldset class="full"><legend>What do you need?</legend>${e.items.map((i) => `<label class="chk"><input type="checkbox" name="need" value="${esc(i)}"> ${esc(i)}</label>`).join("")}</fieldset>
+    <label class="full">Colours or special request<textarea name="msg" rows="3"></textarea></label>
+    <button class="btn btn-gold full" type="submit">${ico("wa")} Send booking on WhatsApp</button>
+  </form>
+</div></section>
+${faqBlock(faq, `${esc(e.name)} — Questions`)}
+<section class="section section-ivory"><div class="wrap">
+  ${secHead("Other functions", "More Event Decoration")}
+  <div class="svc-grid">${eventCards(EVENTS.filter((x) => x !== e))}</div>
+</div></section>
+${ctaBand(`Planning a ${esc(e.short.toLowerCase())}?`, "Send us your date and venue on WhatsApp.")}`;
+    pages.push({ file: e.file, title: e.title, desc: e.desc, body, faq, ogImg: evImg(e), service: { name: e.name }, crumbs: [["index.html", "Home"], [e.file, e.name]] });
+  });
 
   /* ===== ONE PAGE PER TOWN ===== */
   CITIES.forEach((c) => {

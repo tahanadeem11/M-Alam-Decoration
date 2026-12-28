@@ -6,10 +6,10 @@
 const CITIES = [
   {
     name: "Rawalpindi", slug: "rawalpindi",
-    picks: ["mehndi-thal", "nikah-plates", "gany-vermala"],
-    tagline: "Mehndi thals, nikah plates and vermala from Gujar Khan for weddings in Pindi.",
+    picks: ["mehndi-thal", "nikah-plates", "gany-mala"],
+    tagline: "Mehndi thals, nikah plates and mala from Gujar Khan for weddings in Pindi.",
     paras: [
-      "Rawalpindi weddings often run across several venues, with the mehndi at home and the barat and walima in a marquee or hall. That makes the small decorated pieces worth planning early: a thal that reads well in a crowded drawing room, a nikah plate that photographs cleanly on stage, and vermala in the colours of the bridal dress.",
+      "Rawalpindi weddings often run across several venues, with the mehndi at home and the baraat and walima in a marquee or hall. That makes the small decorated pieces worth planning early: a thal that reads well in a crowded drawing room, a nikah plate that photographs cleanly on stage, and mala in the colours of the bridal dress.",
       "Our shop is about 45 km down the GT Road in Gujar Khan. You do not need to make the trip to choose: preview each design and colour here, then send your pick on WhatsApp. If you are passing through Gujar Khan, you are welcome to see the pieces in person first.",
     ],
     tip: "Tell us your neighbourhood (for example Saddar, Satellite Town or Adiala Road) along with the venue time, so delivery can be planned around city traffic.",
@@ -20,8 +20,8 @@ const CITIES = [
   },
   {
     name: "Islamabad", slug: "islamabad",
-    picks: ["nikah-plates", "gany-vermala", "mehndi-thal"],
-    tagline: "Pastel nikah plates, vermala and mehndi décor for Islamabad celebrations.",
+    picks: ["nikah-plates", "gany-mala", "mehndi-thal"],
+    tagline: "Pastel nikah plates, mala and mehndi décor for Islamabad celebrations.",
     paras: [
       "For smaller, design-led functions such as a home nikah or a garden mehndi, one or two well-chosen pieces carry the whole look. Our nikah plates come in soft tints like blush, champagne, sage and lavender, and the mehndi thals can be previewed in emerald, teal or royal blue.",
       "M Alam Decoration is in Main Bazar, Gujar Khan, about 54 km from Islamabad in a straight line and further by road. Ordering on WhatsApp saves you the journey: share the design name, colour and date and we reply with price and availability.",
@@ -34,7 +34,7 @@ const CITIES = [
   },
   {
     name: "Jhelum", slug: "jhelum",
-    picks: ["ghroli-doodh-pilai", "mehndi-thal", "gany-vermala"],
+    picks: ["ghroli-doodh-pilai", "mehndi-thal", "gany-mala"],
     tagline: "Ghroli sets, doodh pilai glasses and mehndi thals for Jhelum families.",
     paras: [
       "Many Jhelum families keep the full set of pre-wedding customs, from the ghroli to doodh pilai. Ordering those pieces from one shop means the pots, the glass and tray and the mehndi thal can share a single colour scheme instead of being collected from different places.",
@@ -62,10 +62,10 @@ const CITIES = [
   },
   {
     name: "Mirpur (AJK)", slug: "mirpur-ajk",
-    picks: ["mehndi-thal", "gany-vermala", "ghroli-doodh-pilai"],
+    picks: ["mehndi-thal", "gany-mala", "ghroli-doodh-pilai"],
     tagline: "Wedding décor for Mirpur families, including those flying in from abroad.",
     paras: [
-      "A large share of Mirpur weddings are planned around relatives visiting from the UK and elsewhere, often in a short window. You can settle designs and colours on WhatsApp before you travel, so the thal, vermala and doodh pilai set are agreed before the suitcases are unpacked.",
+      "A large share of Mirpur weddings are planned around relatives visiting from the UK and elsewhere, often in a short window. You can settle designs and colours on WhatsApp before you travel, so the thal, mala and doodh pilai set are agreed before the suitcases are unpacked.",
       "Mirpur is about 43 km from our Gujar Khan shop in a straight line, with a longer route by road. Ask us about delivery, or arrange for a family member to collect from Main Bazar.",
     ],
     tip: "If you are ordering from overseas, give us the name and number of a family member in Pakistan who can receive or collect the order.",
@@ -76,7 +76,7 @@ const CITIES = [
   },
   {
     name: "Mandra", slug: "mandra",
-    picks: ["mehndi-thal", "birthday-balloons", "gany-vermala"],
+    picks: ["mehndi-thal", "birthday-balloons", "gany-mala"],
     tagline: "A short hop up the GT Road: wedding and birthday décor for Mandra.",
     paras: [
       "Mandra is one of the nearest towns to our shop, about 14 km north on the GT Road. It is close enough to visit in the morning, compare colours by eye and take party items such as balloons, candles and poppers home the same trip if they are in stock.",
@@ -99,26 +99,26 @@ const CITIES = [
     tip: "Bring a fabric sample or a photo of the outfit when you visit; it makes choosing the colour much quicker.",
     faq: [
       ["Can I see colours in person?", "Yes, visit the shop opposite Sethi Shoes in Main Bazar, Gujar Khan."],
-      ["Can one order cover mehndi and barat items?", "Yes. Send the full list with dates, for example thal and ghroli for the mehndi and vermala for the barat."],
+      ["Can one order cover mehndi and baraat items?", "Yes. Send the full list with dates, for example thal and ghroli for the mehndi and mala for the baraat."],
     ],
   },
   {
     name: "Kallar Syedan", slug: "kallar-syedan",
-    picks: ["gany-vermala", "mehndi-thal", "nikah-plates"],
-    tagline: "Vermala, gany and mehndi thals for weddings in Kallar Syedan.",
+    picks: ["gany-mala", "mehndi-thal", "nikah-plates"],
+    tagline: "Mala, gany and mehndi thals for weddings in Kallar Syedan.",
     paras: [
-      "Vermala is the piece most tied to the exact day, so it needs the clearest plan. For a Kallar Syedan wedding, send us the barat date and time first, then the design: pink lotus and mogra, or red and white rose.",
+      "The mala is the piece most tied to the exact day, so it needs the clearest plan. For a Kallar Syedan wedding, send us the baraat date and time first, then the design: pink lotus and motia, or red and white rose.",
       "Our shop is about 20 km away in Gujar Khan. You can collect, or ask us to arrange delivery for the thal, gany and garlands together.",
     ],
     tip: "Say when the items must reach you, not only the wedding date.",
     faq: [
-      ["Can vermala and gany be matched?", "Tell us the colours you want for both and we will confirm what can be coordinated."],
+      ["Can mala and gany be matched?", "Tell us the colours you want for both and we will confirm what can be coordinated."],
       ["Is delivery available to Kallar Syedan?", "Yes, it can be arranged. The charge and time are confirmed on WhatsApp."],
     ],
   },
   {
     name: "Bewal", slug: "bewal",
-    picks: ["mehndi-thal", "ghroli-doodh-pilai", "gany-vermala"],
+    picks: ["mehndi-thal", "ghroli-doodh-pilai", "gany-mala"],
     tagline: "Mehndi night essentials for Bewal families, from a shop in your own tehsil.",
     paras: [
       "Bewal is part of Gujar Khan tehsil, about 13 km from Main Bazar. A mehndi night here usually brings the whole family together, and a decorated thal with matching ghroli and gany gives the dholki a clear centrepiece.",
@@ -160,8 +160,8 @@ const CITIES = [
   },
   {
     name: "Kahuta", slug: "kahuta",
-    picks: ["mehndi-thal", "gany-vermala", "birthday-balloons"],
-    tagline: "Colourful mehndi thals and vermala for Kahuta weddings.",
+    picks: ["mehndi-thal", "gany-mala", "birthday-balloons"],
+    tagline: "Colourful mehndi thals and mala for Kahuta weddings.",
     paras: [
       "Kahuta's hill setting means a journey to the shops takes planning, so it helps to decide from home. Every design on this site shows colour options, letting you settle the look of the mehndi before anyone gets in the car.",
       "We are about 38 km away in a straight line, reached by way of Kallar Syedan. Ask about delivery when you send your order.",
@@ -188,11 +188,11 @@ const CITIES = [
   },
   {
     name: "Dina", slug: "dina",
-    picks: ["gany-vermala", "ghroli-doodh-pilai", "mehndi-thal"],
-    tagline: "Vermala, ghroli and mehndi thals for Dina weddings.",
+    picks: ["gany-mala", "ghroli-doodh-pilai", "mehndi-thal"],
+    tagline: "Mala, ghroli and mehndi thals for Dina weddings.",
     paras: [
       "Dina is the GT Road junction for Mangla, Mirpur and the Rohtas side, about 37 km south of our shop. Families spread across those routes can agree on designs from the same page and send us a single order.",
-      "Vermala, ghroli and thals can be chosen by colour online. Ask us whether delivery or collection makes more sense for your date.",
+      "Mala, ghroli and thals can be chosen by colour online. Ask us whether delivery or collection makes more sense for your date.",
     ],
     tip: "If the function is outside Dina town, share the village name as well.",
     faq: [
@@ -202,7 +202,7 @@ const CITIES = [
   },
   {
     name: "Sarai Alamgir", slug: "sarai-alamgir",
-    picks: ["mehndi-thal", "nikah-plates", "gany-vermala"],
+    picks: ["mehndi-thal", "nikah-plates", "gany-mala"],
     tagline: "Mehndi thals and nikah plates for Sarai Alamgir families.",
     paras: [
       "Sarai Alamgir lies just across the Jhelum river from Jhelum city, about 57 km from Gujar Khan. Couples planning a nikah and mehndi close together can coordinate both: a velvet thal for one evening and a mirror or resin nikah plate for the ceremony.",
@@ -216,7 +216,7 @@ const CITIES = [
   },
   {
     name: "Kharian", slug: "kharian",
-    picks: ["mehndi-thal", "gany-vermala", "nikah-plates"],
+    picks: ["mehndi-thal", "gany-mala", "nikah-plates"],
     tagline: "Wedding décor for Kharian, with overseas-friendly WhatsApp ordering.",
     paras: [
       "Kharian has many families with members working or settled abroad, and weddings are often arranged from a distance. A website with real designs and colours lets everyone look at the same thing and agree, wherever they are.",
@@ -230,8 +230,8 @@ const CITIES = [
   },
   {
     name: "Dadyal", slug: "dadyal",
-    picks: ["gany-vermala", "mehndi-thal", "birthday-balloons"],
-    tagline: "Vermala, mehndi thals and party items for Dadyal celebrations.",
+    picks: ["gany-mala", "mehndi-thal", "birthday-balloons"],
+    tagline: "Mala, mehndi thals and party items for Dadyal celebrations.",
     paras: [
       "Dadyal, beside the Mangla reservoir in Mirpur district, sees many celebrations when family come home from abroad. Weddings, engagement parties and children's birthdays can fall within the same visit, and our range covers all three.",
       "It is about 49 km from Gujar Khan in a straight line, and further by road. Send your list and dates early and ask about delivery.",
@@ -244,8 +244,8 @@ const CITIES = [
   },
   {
     name: "Chakswari", slug: "chakswari",
-    picks: ["ghroli-doodh-pilai", "gany-vermala", "mehndi-thal"],
-    tagline: "Doodh pilai sets, ghroli and vermala for Chakswari weddings.",
+    picks: ["ghroli-doodh-pilai", "gany-mala", "mehndi-thal"],
+    tagline: "Doodh pilai sets, ghroli and mala for Chakswari weddings.",
     paras: [
       "For a Chakswari wedding, the doodh pilai glass and tray and the ghroli are small items that are easy to leave until last and hard to find in a hurry. Choosing them online a few weeks ahead takes them off the list.",
       "Our shop is about 45 km away in a straight line. Order on WhatsApp and ask us how the order can reach you.",

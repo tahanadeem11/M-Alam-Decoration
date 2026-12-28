@@ -295,3 +295,19 @@ svg.ico{width:20px;height:20px;flex:none}
 .shop-sec{padding-top:2rem}
 .shop-sec .center-cta [hidden]{display:none}
 #pMore[hidden]{display:none}
+
+/* event / stage decoration */
+.ev-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.4rem}
+.ev-item{background:#fff;border:1px solid rgba(201,162,74,.35);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.ev-item figure{margin:0;aspect-ratio:4/3;cursor:zoom-in;overflow:hidden}
+.ev-item figure img{width:100%;height:100%;object-fit:cover}
+.ev-bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.6rem;padding:.8rem 1rem}
+.ev-bar b{font-family:var(--serif);font-size:1.25rem;color:var(--maroon-700)}
+.ev-list{list-style:none;padding:0}
+.ev-list li{display:flex;align-items:center;gap:.6rem;padding:.3rem 0}
+.ev-enq fieldset{border:1px solid rgba(201,162,74,.45);border-radius:12px;padding:.8rem 1rem;display:grid;grid-template-columns:1fr 1fr;gap:.4rem 1rem}
+.ev-enq .chk{display:flex;flex-direction:row;align-items:center;gap:.5rem;font-weight:400}
+.ev-enq .chk input{width:auto}
+@media (max-width:1020px){.ev-grid{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:640px){.ev-grid,.ev-enq fieldset{grid-template-columns:1fr}}
+@media (min-width:861px) and (max-width:1200px){.menu{gap:1rem}.menu .menu-cta{display:none}}

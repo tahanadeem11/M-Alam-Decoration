@@ -36,7 +36,7 @@ const shopLd = () => ({
   hasOfferCatalog: {
     "@type": "OfferCatalog",
     name: "Wedding and party décor",
-    itemListElement: SERVICES.map((s) => ({ "@type": "Offer", itemOffered: { "@type": "Service", name: s.name, url: abs(route(s.slug + ".html")) } })),
+    itemListElement: [...SERVICES.map((s) => [s.name, s.slug + ".html"]), ...require("./events.cjs").EVENTS.map((e) => [e.name, e.file])].map(([name, file]) => ({ "@type": "Offer", itemOffered: { "@type": "Service", name, url: abs(route(file)) } })),
   },
 });
 

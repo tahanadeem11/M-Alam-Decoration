@@ -220,7 +220,7 @@ window.CATALOG = [
    },
    {
     "id": "mehndi-thal-7",
-    "name": "Chhatri Mehndi Thal",
+    "name": "Chatri Mehndi Thal",
     "best": false,
     "w": 335,
     "h": 597,
@@ -301,13 +301,13 @@ window.CATALOG = [
   ]
  },
  {
-  "slug": "vermala",
-  "name": "Vermala",
-  "blurb": "Jaimala / vermala for the bride & groom",
+  "slug": "mala",
+  "name": "Mala",
+  "blurb": "Mala (haar) for the bride & groom",
   "products": [
    {
-    "id": "vermala-1",
-    "name": "Pink Lotus & Mogra Vermala",
+    "id": "mala-1",
+    "name": "Pink Lotus & Motia Mala",
     "best": true,
     "w": 399,
     "h": 501,
@@ -315,38 +315,38 @@ window.CATALOG = [
      {
       "label": "Original",
       "hex": "#c9a24a",
-      "img": "img/vermala/1-original.jpg"
+      "img": "img/mala/1-original.jpg"
      },
      {
       "label": "Emerald",
       "hex": "#0f7a4f",
-      "img": "img/vermala/1-emerald.jpg"
+      "img": "img/mala/1-emerald.jpg"
      },
      {
       "label": "Royal Blue",
       "hex": "#1f3f9e",
-      "img": "img/vermala/1-royal-blue.jpg"
+      "img": "img/mala/1-royal-blue.jpg"
      },
      {
       "label": "Rose Pink",
       "hex": "#d6457f",
-      "img": "img/vermala/1-rose-pink.jpg"
+      "img": "img/mala/1-rose-pink.jpg"
      },
      {
       "label": "Royal Purple",
       "hex": "#6b2a97",
-      "img": "img/vermala/1-royal-purple.jpg"
+      "img": "img/mala/1-royal-purple.jpg"
      },
      {
       "label": "Teal",
       "hex": "#0e8a91",
-      "img": "img/vermala/1-teal.jpg"
+      "img": "img/mala/1-teal.jpg"
      }
     ]
    },
    {
-    "id": "vermala-2",
-    "name": "Red & White Rose Vermala",
+    "id": "mala-2",
+    "name": "Red & White Rose Mala",
     "best": false,
     "w": 480,
     "h": 640,
@@ -354,27 +354,27 @@ window.CATALOG = [
      {
       "label": "Original",
       "hex": "#c9a24a",
-      "img": "img/vermala/2-original.jpg"
+      "img": "img/mala/2-original.jpg"
      },
      {
       "label": "Emerald",
       "hex": "#0f7a4f",
-      "img": "img/vermala/2-emerald.jpg"
+      "img": "img/mala/2-emerald.jpg"
      },
      {
       "label": "Royal Blue",
       "hex": "#1f3f9e",
-      "img": "img/vermala/2-royal-blue.jpg"
+      "img": "img/mala/2-royal-blue.jpg"
      },
      {
       "label": "Royal Purple",
       "hex": "#6b2a97",
-      "img": "img/vermala/2-royal-purple.jpg"
+      "img": "img/mala/2-royal-purple.jpg"
      },
      {
       "label": "Teal",
       "hex": "#0e8a91",
-      "img": "img/vermala/2-teal.jpg"
+      "img": "img/mala/2-teal.jpg"
      }
     ]
    }
